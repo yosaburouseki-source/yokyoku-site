@@ -1,0 +1,363 @@
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>謡曲データベース | 与三郎工房</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif;
+      background: #f6f3ee;
+      color: #2c2420;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #6e231e;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .header-left h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+    .header-left .subtitle {
+      font-size: 0.85rem;
+      color: #f0dfd9;
+    }
+    .header-right {
+      display: flex;
+      gap: 8px;
+    }
+    .header-right a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255,255,255,0.65);
+      padding: 5px 12px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .header-right a:hover {
+      background: rgba(255,255,255,0.18);
+    }
+    .toolbar {
+      background: #efeae1;
+      border-bottom: 1px solid #d5cdc0;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 7px 12px;
+      border: 1px solid #bfb6a8;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .toolbar select {
+      padding: 7px 10px;
+      border: 1px solid #bfb6a8;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .count {
+      font-size: 0.9rem;
+      color: #554942;
+      white-space: nowrap;
+      margin-left: 4px;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+    #list-pane {
+      width: 340px;
+      min-width: 260px;
+      background: #fff;
+      border-right: 1px solid #d5cdc0;
+      overflow-y: auto;
+    }
+    .play-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #ebe5da;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .play-item:hover {
+      background: #f9f6f0;
+    }
+    .play-item.active {
+      background: #f1e6e4;
+      border-left: 4px solid #6e231e;
+      padding-left: 12px;
+    }
+    .play-title {
+      font-size: 1.02rem;
+      font-weight: bold;
+      color: #241c18;
+      margin-bottom: 4px;
+    }
+    .play-sub {
+      font-size: 0.8rem;
+      color: #6b5d54;
+      line-height: 1.4;
+    }
+    #detail-pane {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px;
+      background: #f6f3ee;
+    }
+    .placeholder {
+      color: #776a61;
+      text-align: center;
+      margin-top: 80px;
+      font-size: 1rem;
+    }
+    .meta-card {
+      background: #fff;
+      border: 1px solid #ddd4c7;
+      border-radius: 6px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      line-height: 1.7;
+    }
+    .meta-card h2 {
+      margin: 0 0 10px 0;
+      color: #6e231e;
+      font-size: 1.35rem;
+      border-bottom: 2px solid #e6dcd4;
+      padding-bottom: 6px;
+    }
+    .meta-pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 0.94rem;
+      margin: 0;
+    }
+    .section-card {
+      background: #fff;
+      border: 1px solid #ddd4c7;
+      border-left: 4px solid #8c3f37;
+      border-radius: 4px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      line-height: 1.75;
+    }
+    .section-pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    @media (max-width: 768px) {
+      main { flex-direction: column; }
+      #list-pane { width: 100%; height: 38vh; border-right: none; border-bottom: 1px solid #d5cdc0; }
+      #detail-pane { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <h1>謡曲データベース</h1>
+      <span class="subtitle">江戸期版行謡本・詞章アーカイブ</span>
+    </div>
+    <div class="header-right">
+      <a href="../index.html">ポータルへ戻る</a>
+      <a href="https://note.com/rapid_flax1230/m/me224d768ccb4" target="_blank" rel="noopener">与三郎工房（note）</a>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input type="text" id="search-input" placeholder="曲名・よみ・作者・舞台・モチーフで検索...">
+    <select id="group-filter">
+      <option value="">すべての区分</option>
+    </select>
+    <select id="category-filter">
+      <option value="">すべての五番立</option>
+    </select>
+    <span class="count" id="result-count">0 曲</span>
+  </div>
+
+  <main>
+    <div id="list-pane"></div>
+    <div id="detail-pane">
+      <div class="placeholder">左の一覧から曲を選択してください。</div>
+    </div>
+  </main>
+
+  <script>
+    let allItems = [];
+    let activeFile = null;
+
+    function formatLabel(item) {
+      const cleanTitle = (item.title || "").replace(/（[^）]+）|\([^)]+\)/g, "").trim();
+      const kanaText = item.kana ? `（${item.kana}）` : "";
+      return `${item.id}：${cleanTitle}${kanaText}`;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function populateFilters(items) {
+      const groupSelect = document.getElementById("group-filter");
+      const categorySelect = document.getElementById("category-filter");
+
+      const groups = [...new Set(items.map(i => i.group).filter(Boolean))];
+      groups.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = g;
+        groupSelect.appendChild(opt);
+      });
+
+      const categories = [...new Set(items.map(i => i.category).filter(Boolean))];
+      categories.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        categorySelect.appendChild(opt);
+      });
+    }
+
+    function renderList(items) {
+      const pane = document.getElementById("list-pane");
+      const countEl = document.getElementById("result-count");
+      countEl.textContent = `${items.length} 曲`;
+      pane.innerHTML = "";
+
+      if (items.length === 0) {
+        pane.innerHTML = '<div style="padding:16px;color:#776a61;">該当する曲がありません。</div>';
+        return;
+      }
+
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "play-item" + (item.file === activeFile ? " active" : "");
+
+        const subParts = [item.group, item.category, item.season].filter(Boolean);
+        div.innerHTML = `
+          <div class="play-title">${escapeHtml(formatLabel(item))}</div>
+          <div class="play-sub">${escapeHtml(subParts.join(" / "))}</div>
+        `;
+        div.addEventListener("click", () => selectPlay(item, div));
+        pane.appendChild(div);
+      });
+    }
+
+    function filterItems() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const g = document.getElementById("group-filter").value;
+      const c = document.getElementById("category-filter").value;
+
+      const filtered = allItems.filter(item => {
+        if (g && item.group !== g) return false;
+        if (c && item.category !== c) return false;
+        if (!q) return true;
+        const haystack = [
+          item.id, item.title, item.kana, item.alias,
+          item.author, item.place, item.season, item.source, item.motif
+        ].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+
+      renderList(filtered);
+    }
+
+    async function selectPlay(item, clickedEl) {
+      activeFile = item.file;
+      document.querySelectorAll(".play-item").forEach(el => el.classList.remove("active"));
+      if (clickedEl) clickedEl.classList.add("active");
+
+      const detail = document.getElementById("detail-pane");
+      detail.innerHTML = '<div class="placeholder">読み込み中...</div>';
+
+      try {
+        const res = await fetch("txt/" + encodeURIComponent(item.file));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        renderDetail(item, text);
+      } catch (err) {
+        detail.innerHTML = `<div class="placeholder">ファイルの読み込みに失敗しました（${escapeHtml(err.message)}）</div>`;
+      }
+    }
+
+    function renderDetail(item, rawText) {
+      const detail = document.getElementById("detail-pane");
+      const normalized = rawText.replace(/\r\n/g, "\n").replace(/^\uFEFF/, "");
+      const blocks = normalized.split(/^---\s*$/m).map(b => b.trim()).filter(Boolean);
+
+      if (blocks.length === 0) {
+        detail.innerHTML = '<div class="placeholder">内容が空です。</div>';
+        return;
+      }
+
+      const headerBlock = blocks[0];
+      const bodyBlocks = blocks.slice(1);
+
+      let html = `
+        <div class="meta-card">
+          <h2>${escapeHtml(formatLabel(item))}</h2>
+          <pre class="meta-pre">${escapeHtml(headerBlock)}</pre>
+        </div>
+      `;
+
+      bodyBlocks.forEach(block => {
+        html += `
+          <div class="section-card">
+            <pre class="section-pre">${escapeHtml(block)}</pre>
+          </div>
+        `;
+      });
+
+      detail.innerHTML = html;
+      detail.scrollTop = 0;
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("index.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        allItems = await res.json();
+        populateFilters(allItems);
+        renderList(allItems);
+      } catch (err) {
+        document.getElementById("list-pane").innerHTML =
+          `<div style="padding:16px;color:#8c2318;">index.json の読み込みに失敗しました（${escapeHtml(err.message)}）</div>`;
+      }
+    }
+
+    document.getElementById("search-input").addEventListener("input", filterItems);
+    document.getElementById("group-filter").addEventListener("change", filterItems);
+    document.getElementById("category-filter").addEventListener("change", filterItems);
+
+    init();
+  </script>
+</body>
+</html>
