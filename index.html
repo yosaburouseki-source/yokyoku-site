@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>源氏物語 DB｜与三郎工房（nagayakobo）</title>
+  <title>謡曲データベース｜与三郎工房（nagayakobo）</title>
   <style>
     :root {
       --bg: #f6f4ef;
@@ -11,8 +11,9 @@
       --ink: #1f2328;
       --muted: #57606a;
       --line: #d8d2c7;
-      --accent: #2c4c47;
-      --accent-soft: #eef3f2;
+      --accent: #6b2722;
+      --accent-dark: #4b1915;
+      --accent-soft: #f7efee;
       --hit: #fff1a8;
     }
     * { box-sizing: border-box; }
@@ -27,10 +28,10 @@
       background: var(--accent);
       color: #fff;
       padding: 18px 24px;
-      border-bottom: 3px solid #1b312e;
+      border-bottom: 3px solid var(--accent-dark);
     }
     .header-inner {
-      max-width: 1120px;
+      max-width: 1200px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -38,7 +39,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .brand-sub { font-size: 12px; opacity: 0.9; letter-spacing: 0.06em; }
+    .brand-sub { font-size: 12px; opacity: 0.92; letter-spacing: 0.06em; }
     h1 { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
     .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn-white {
@@ -52,7 +53,7 @@
       border-radius: 6px;
       border: 1px solid rgba(0,0,0,0.08);
     }
-    main { max-width: 1120px; margin: 20px auto 48px; padding: 0 18px; }
+    main { max-width: 1200px; margin: 20px auto 48px; padding: 0 18px; }
     .panel {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -85,26 +86,11 @@
       background: var(--accent);
       color: #fff;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
     }
     .btn.secondary { background: #fff; color: var(--accent); }
     .btn.active { background: var(--accent); color: #fff; }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 10px;
-      align-items: center;
-    }
-    .chips-label { font-size: 12px; color: var(--muted); }
-    .chip {
-      font-size: 12px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--accent-soft);
-      color: var(--accent);
-      cursor: pointer;
-    }
     .meta-bar {
       display: flex;
       flex-wrap: wrap;
@@ -114,53 +100,46 @@
       color: var(--muted);
       margin-bottom: 10px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .list-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      max-height: 75vh;
+      overflow: auto;
+    }
+    .song-item {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .song-item:hover { background: var(--accent-soft); }
+    .song-item.selected { background: #efe1df; border-left: 4px solid var(--accent); }
+    .song-title { font-weight: 700; font-size: 15px; }
+    .song-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .preview-box {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 8px;
       overflow: hidden;
     }
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-      vertical-align: top;
-      font-size: 14px;
-    }
-    th { background: #f0ede6; font-weight: 700; white-space: nowrap; }
-    .snippet { font-size: 13px; color: #333; margin-top: 4px; }
-    mark { background: var(--hit); padding: 0 2px; border-radius: 2px; }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      width: min(860px, 100%);
-      max-height: 85vh;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .modal-head {
+    .preview-head {
       padding: 12px 16px;
       background: #f0ede6;
       border-bottom: 1px solid var(--line);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .preview-toolbar {
       padding: 10px 16px;
@@ -171,12 +150,14 @@
       gap: 8px;
       align-items: center;
     }
-    .modal-body {
+    .preview-body {
       padding: 18px;
+      max-height: 68vh;
       overflow: auto;
       white-space: pre-wrap;
       font-size: 15px;
     }
+    mark { background: var(--hit); padding: 0 2px; border-radius: 2px; }
     .err { color: #9b1c1c; font-size: 13px; margin-top: 8px; }
   </style>
 </head>
@@ -185,7 +166,7 @@
     <div class="header-inner">
       <div>
         <div class="brand-sub">与三郎工房（nagayakobo）</div>
-        <h1>源氏物語 テキスト検索・帖一覧</h1>
+        <h1>謡曲データベース</h1>
       </div>
       <div class="nav-links">
         <a class="btn-white" href="https://note.com/rapid_flax1230/m/me224d768ccb4" target="_blank" rel="noopener">noteマガジン</a>
@@ -197,397 +178,260 @@
   <main>
     <section class="panel">
       <div class="search-row">
-        <input id="q" type="search" placeholder="語句（OR検索）・ID（例: 3-1）・帖名（例: 空蝉 / 003）を入力" />
-        <select id="scope" aria-label="検索対象">
-          <option value="all">すべて</option>
-          <option value="原文">原文のみ</option>
-          <option value="読み">読みのみ</option>
-          <option value="訳">訳のみ</option>
-          <option value="waka">和歌（〈♪）のみ</option>
+        <input id="q" type="search" placeholder="曲名・よみ・作者・舞台・モチーフで検索..." />
+        <select id="groupFilter" aria-label="区分">
+          <option value="">すべての区分</option>
         </select>
-        <button id="btnSearch" class="btn" type="button">検索</button>
+        <select id="categoryFilter" aria-label="五番立">
+          <option value="">すべての五番立</option>
+        </select>
         <button id="btnClear" class="btn secondary" type="button">クリア</button>
-      </div>
-      <div class="chips" id="chips">
-        <span class="chips-label">よく引く語句：</span>
-        <button class="chip" type="button" data-q="桐壺">桐壺</button>
-        <button class="chip" type="button" data-q="帚木">帚木</button>
-        <button class="chip" type="button" data-q="空蝉">空蝉</button>
-        <button class="chip" type="button" data-q="雨夜">雨夜</button>
-        <button class="chip" type="button" data-q="小君">小君</button>
-        <button class="chip" type="button" data-q="光る君">光る君</button>
-        <button class="chip" type="button" data-q="〈♪">和歌</button>
       </div>
       <div id="statusErr" class="err"></div>
     </section>
 
     <div class="meta-bar">
       <div id="summaryText">読み込み中...</div>
-      <div id="modeText">表示：帖一覧</div>
+      <div id="modeText">表示：曲一覧</div>
     </div>
 
-    <div id="tableWrap"></div>
+    <div class="layout">
+      <div id="listWrap" class="list-box"></div>
+
+      <section class="preview-box">
+        <div class="preview-head">
+          <strong id="previewTitle">左の一覧から曲を選択してください。</strong>
+          <a id="downloadLink" class="btn secondary" href="#" download style="display:none;">TXT保存</a>
+        </div>
+        <div class="preview-toolbar" id="previewToolbar">
+          <button class="btn secondary" type="button" data-mode="原文集約">原文集約</button>
+          <button class="btn secondary" type="button" data-mode="読み集約">読み集約</button>
+          <button class="btn secondary" type="button" data-mode="読みひらがな集約">読みひらがな集約</button>
+          <button class="btn secondary" type="button" data-mode="意訳集約">意訳集約</button>
+          <button class="btn active" type="button" data-mode="全文">全文</button>
+        </div>
+        <div id="previewBody" class="preview-body">左の一覧から曲を選択してください。</div>
+      </section>
+    </div>
   </main>
 
-  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-head">
-        <strong id="modalTitle">プレビュー</strong>
-        <button id="modalClose" class="btn secondary" type="button">閉じる</button>
-      </div>
-      <div class="preview-toolbar" id="previewToolbar">
-        <button class="btn secondary" type="button" data-mode="原文集約">原文集約</button>
-        <button class="btn secondary" type="button" data-mode="読み集約">読み集約</button>
-        <button class="btn secondary" type="button" data-mode="読みひらがな集約">読みひらがな集約</button>
-        <button class="btn secondary" type="button" data-mode="意訳集約">意訳集約</button>
-        <button class="btn secondary" type="button" data-mode="全文">全文</button>
-      </div>
-      <div id="modalBody" class="modal-body"></div>
-    </div>
-  </div>
-
   <script>
-    const MAKI_FILES = [
-      { no: "001", romaji: "kiritsubo", kanji: "桐壺", file: "by_maki/001_kiritsubo.txt" },
-      { no: "002", romaji: "hahakigi", kanji: "帚木", file: "by_maki/002_hahakigi.txt" },
-      { no: "003", romaji: "utsusemi", kanji: "空蝉", file: "by_maki/003_utsusemi.txt" },
-      { no: "004", romaji: "yugao", kanji: "夕顔", file: "by_maki/004_yugao.txt" },
-      { no: "005", romaji: "wakamurasaki", kanji: "若紫", file: "by_maki/005_wakamurasaki.txt" },
-      { no: "006", romaji: "suetsumuhana", kanji: "末摘花", file: "by_maki/006_suetsumuhana.txt" },
-      { no: "007", romaji: "momiji_no_ga", kanji: "紅葉賀", file: "by_maki/007_momiji_no_ga.txt" },
-      { no: "008", romaji: "hana_no_en", kanji: "花宴", file: "by_maki/008_hana_no_en.txt" },
-      { no: "009", romaji: "aoi", kanji: "葵", file: "by_maki/009_aoi.txt" },
-      { no: "010", romaji: "sakaki", kanji: "榊", file: "by_maki/010_sakaki.txt" },
-      { no: "011", romaji: "hana_chiru_sato", kanji: "花散里", file: "by_maki/011_hana_chiru_sato.txt" },
-      { no: "012", romaji: "suma", kanji: "須磨", file: "by_maki/012_suma.txt" },
-      { no: "013", romaji: "akashi", kanji: "明石", file: "by_maki/013_akashi.txt" },
-      { no: "014", romaji: "miotsukushi", kanji: "澪標", file: "by_maki/014_miotsukushi.txt" },
-      { no: "015", romaji: "yomogiu", kanji: "蓬生", file: "by_maki/015_yomogiu.txt" },
-      { no: "016", romaji: "sekiya", kanji: "関屋", file: "by_maki/016_sekiya.txt" },
-      { no: "017", romaji: "eawase", kanji: "絵合", file: "by_maki/017_eawase.txt" },
-      { no: "018", romaji: "matsukaze", kanji: "松風", file: "by_maki/018_matsukaze.txt" },
-      { no: "019", romaji: "usugumo", kanji: "薄雲", file: "by_maki/019_usugumo.txt" },
-      { no: "020", romaji: "asagao", kanji: "朝顔", file: "by_maki/020_asagao.txt" },
-      { no: "021", romaji: "otome", kanji: "少女", file: "by_maki/021_otome.txt" },
-      { no: "022", romaji: "tamakazura", kanji: "玉鬘", file: "by_maki/022_tamakazura.txt" },
-      { no: "023", romaji: "hatsune", kanji: "初音", file: "by_maki/023_hatsune.txt" },
-      { no: "024", romaji: "kochikaze", kanji: "胡蝶", file: "by_maki/024_kochikaze.txt" },
-      { no: "025", romaji: "hotaru", kanji: "蛍", file: "by_maki/025_hotaru.txt" },
-      { no: "026", romaji: "tokonatsu", kanji: "常夏", file: "by_maki/026_tokonatsu.txt" },
-      { no: "027", romaji: "kagaribi", kanji: "篝火", file: "by_maki/027_kagaribi.txt" },
-      { no: "028", romaji: "nowaki", kanji: "野分", file: "by_maki/028_nowaki.txt" },
-      { no: "029", romaji: "miyuki", kanji: "行幸", file: "by_maki/029_miyuki.txt" },
-      { no: "030", romaji: "fujibakama", kanji: "藤袴", file: "by_maki/030_fujibakama.txt" },
-      { no: "031", romaji: "makibashira", kanji: "真木柱", file: "by_maki/031_makibashira.txt" },
-      { no: "032", romaji: "umegae", kanji: "梅枝", file: "by_maki/032_umegae.txt" },
-      { no: "033", romaji: "fuji_no_uraba", kanji: "藤裏葉", file: "by_maki/033_fuji_no_uraba.txt" },
-      { no: "034", romaji: "wakana_jo", kanji: "若菜上", file: "by_maki/034_wakana_jo.txt" },
-      { no: "035", romaji: "wakana_ge", kanji: "若菜下", file: "by_maki/035_wakana_ge.txt" },
-      { no: "036", romaji: "kashiwagi", kanji: "柏木", file: "by_maki/036_kashiwagi.txt" },
-      { no: "037", romaji: "yokobue", kanji: "横笛", file: "by_maki/037_yokobue.txt" },
-      { no: "038", romaji: "suzumushi", kanji: "鈴虫", file: "by_maki/038_suzumushi.txt" },
-      { no: "039", romaji: "yugiri", kanji: "夕霧", file: "by_maki/039_yugiri.txt" },
-      { no: "040", romaji: "minori", kanji: "御法", file: "by_maki/040_minori.txt" },
-      { no: "041", romaji: "maboroshi", kanji: "幻", file: "by_maki/041_maboroshi.txt" },
-      { no: "042", romaji: "niou_miya", kanji: "匂宮", file: "by_maki/042_niou_miya.txt" },
-      { no: "043", romaji: "kobai", kanji: "紅梅", file: "by_maki/043_kobai.txt" },
-      { no: "044", romaji: "takekawa", kanji: "竹河", file: "by_maki/044_takekawa.txt" },
-      { no: "045", romaji: "hashihime", kanji: "橋姫", file: "by_maki/045_hashihime.txt" },
-      { no: "046", romaji: "shii_ga_moto", kanji: "椎本", file: "by_maki/046_shii_ga_moto.txt" },
-      { no: "047", romaji: "agemaki", kanji: "総角", file: "by_maki/047_agemaki.txt" },
-      { no: "048", romaji: "sawarabi", kanji: "早蕨", file: "by_maki/048_sawarabi.txt" },
-      { no: "049", romaji: "yadorigi", kanji: "宿木", file: "by_maki/049_yadorigi.txt" },
-      { no: "050", romaji: "azumaya", kanji: "東屋", file: "by_maki/050_azumaya.txt" },
-      { no: "051", romaji: "ukifune", kanji: "浮舟", file: "by_maki/051_ukifune.txt" },
-      { no: "052", romaji: "kagerou", kanji: "蜻蛉", file: "by_maki/052_kagerou.txt" },
-      { no: "053", romaji: "tenarai", kanji: "手習", file: "by_maki/053_tenarai.txt" },
-      { no: "054", romaji: "yume_no_ukihashi", kanji: "夢浮橋", file: "by_maki/054_yume_no_ukihashi.txt" }
-    ];
-
     const state = {
-      items: [],
-      loadedFiles: new Map(),
-      modalRawText: "",
-      modalTerms: [],
-      modalMode: "全文"
+      songs: [],
+      filtered: [],
+      selectedSong: null,
+      rawText: "",
+      mode: "全文",
+      textCache: new Map()
     };
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
 
-    function highlight(text, terms) {
-      let out = escapeHtml(text);
-      for (const t of terms) {
-        if (!t) continue;
-        const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-        out = out.replace(re, m => `<mark>${m}</mark>`);
+    function highlight(text, term) {
+      const escaped = escapeHtml(text);
+      if (!term) return escaped;
+      const re = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+      return escaped.replace(re, m => `<mark>${m}</mark>`);
+    }
+
+    function extractItems(rawText, tagName) {
+      const lines = String(rawText ?? "").replace(/\r\n?/g, "\n").split("\n");
+      const re = new RegExp(`^\\[${tagName}\\]\\s*(.*)$`);
+      const out = [];
+      for (const line of lines) {
+        const m = line.trim().match(re);
+        if (m && m[1].trim()) out.push(m[1].trim());
       }
       return out;
     }
 
-    function formatPreviewText(rawText) {
-      if (!rawText) return "";
-      let text = rawText.replace(/\r\n?/g, "\n");
-      text = text.replace(/\n*(?=\[DB=)/g, "\n\n").trimStart();
-      text = text.replace(/。(?!\n)/g, "。\n");
-      text = text.replace(/\n{3,}/g, "\n\n");
-      return text;
-    }
-
-    function toHiraganaOnly(text) {
+    function toHiraganaReading(text) {
       return String(text ?? "")
         .replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
-        .replace(/[^\u3040-\u309Fー、。！？\n]/g, "")
+        .replace(/[^\u3040-\u309Fー、。！？\s\n]/g, "")
+        .replace(/[ \t]+/g, "")
         .replace(/、{2,}/g, "、")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
     }
 
-    function extractFieldValues(rawText, fieldName) {
-      const lines = String(rawText ?? "").replace(/\r\n?/g, "\n").split("\n");
-      const out = [];
-
-      const patterns = {
-        原文: /^\[原文\]\s*(.*)$/,
-        読み: /^\[読み\]\s*(.*)$/,
-        意訳: /^\[意訳\]\s*(.*)$/
-      };
-      const re = patterns[fieldName];
-
-      for (const line of lines) {
-        const t = line.trim();
-        if (re) {
-          const m = t.match(re);
-          if (m && m[1].trim()) out.push(m[1].trim());
-        }
-        if (fieldName === "原文" && /^原文[：:]/.test(t)) {
-          out.push(t.replace(/^原文[：:]\s*/, "").trim());
-        }
-        if (fieldName === "読み" && /^読み\/訓読[：:]/.test(t)) {
-          out.push(t.replace(/^読み\/訓読[：:]\s*/, "").trim());
-        }
-        if (fieldName === "意訳" && /^訳\/要旨[：:]/.test(t)) {
-          out.push(t.replace(/^訳\/要旨[：:]\s*/, "").trim());
-        }
-      }
-      return out;
-    }
-
-    function buildPreviewByMode(rawText, mode) {
-      if (mode === "全文") {
-        return formatPreviewText(rawText);
-      }
+    function buildPreviewText(rawText, mode) {
+      if (!rawText) return "";
+      if (mode === "全文") return rawText;
       if (mode === "原文集約") {
-        const vals = extractFieldValues(rawText, "原文");
-        return vals.length ? formatPreviewText(vals.join("\n\n")) : "【原文集約】該当項目がありません。";
+        const items = extractItems(rawText, "原文");
+        return items.length ? items.join("\n\n") : "【原文集約】該当項目がありません。";
       }
       if (mode === "読み集約") {
-        const vals = extractFieldValues(rawText, "読み");
-        return vals.length ? formatPreviewText(vals.join("\n\n")) : "【読み集約】該当項目がありません。";
+        const items = extractItems(rawText, "読み");
+        return items.length ? items.join("\n\n") : "【読み集約】該当項目がありません。";
       }
       if (mode === "読みひらがな集約") {
-        const vals = extractFieldValues(rawText, "読み")
-          .map(v => toHiraganaOnly(v))
-          .filter(Boolean);
-        return vals.length ? formatPreviewText(vals.join("\n\n")) : "【読みひらがな集約】該当項目がありません。";
+        const items = extractItems(rawText, "読み").map(toHiraganaReading).filter(Boolean);
+        return items.length ? items.join("\n\n") : "【読みひらがな集約】該当項目がありません。";
       }
       if (mode === "意訳集約") {
-        const vals = extractFieldValues(rawText, "意訳");
-        return vals.length ? formatPreviewText(vals.join("\n\n")) : "【意訳集約】該当項目がありません。";
+        const items = extractItems(rawText, "意訳");
+        return items.length ? items.join("\n\n") : "【意訳集約】該当項目がありません。";
       }
-      return formatPreviewText(rawText);
+      return rawText;
     }
 
-    function syncToolbarActive() {
+    function syncToolbar() {
       document.querySelectorAll("#previewToolbar [data-mode]").forEach(btn => {
-        const isActive = btn.dataset.mode === state.modalMode;
-        btn.classList.toggle("active", isActive);
-        btn.classList.toggle("secondary", !isActive);
+        const active = btn.dataset.mode === state.mode;
+        btn.classList.toggle("active", active);
+        btn.classList.toggle("secondary", !active);
       });
     }
 
-    function renderModalContent() {
-      const generated = buildPreviewByMode(state.modalRawText, state.modalMode);
-      document.getElementById("modalBody").innerHTML = state.modalTerms.length
-        ? highlight(generated, state.modalTerms)
-        : escapeHtml(generated);
-      syncToolbarActive();
+    function renderPreview() {
+      const q = document.getElementById("q").value.trim();
+      const bodyEl = document.getElementById("previewBody");
+      if (!state.selectedSong) {
+        bodyEl.textContent = "左の一覧から曲を選択してください。";
+        syncToolbar();
+        return;
+      }
+      const generated = buildPreviewText(state.rawText, state.mode);
+      bodyEl.innerHTML = highlight(generated, q);
+      syncToolbar();
     }
 
-    function parseRecords(rawText, makiInfo) {
-      const re = /\[DB=GENJI\]\s+ID=([^\s|]+)\s*\|\s*題名\/巻=([^|]+)\s*\|([\s\S]*?)(?=(?:\s*\[DB=GENJI\]\s+ID=)|$)/g;
-      const out = [];
-      let m;
-      while ((m = re.exec(rawText)) !== null) {
-        const id = m[1].trim();
-        const title = m[2].trim();
-        const body = m[3].trim();
-        const genbun = (body.match(/原文[：:]([\s\S]*?)(?=読み\/訓読[：:]|訳\/要旨[：:]|$)/) || ["", body])[1].trim();
-        const yomi = (body.match(/読み\/訓読[：:]([\s\S]*?)(?=訳\/要旨[：:]|$)/) || ["", ""])[1].trim();
-        const yaku = (body.match(/訳\/要旨[：:]([\s\S]*?)$/) || ["", ""])[1].trim();
-        out.push({
-          ...makiInfo,
-          id,
-          title,
-          genbun,
-          yomi,
-          yaku,
-          full: `[DB=GENJI] ID=${id} | 題名/巻=${title} |${m[3]}`.trim()
-        });
+    function resolveFilePath(song) {
+      const raw = (song.file || "").trim();
+      if (!raw) return `txt/${song.id}.txt`;
+      const normalized = raw.replace(/\\/g, "/").replace(/^\.\//, "");
+      if (normalized.startsWith("txt/")) return normalized;
+      return `txt/${normalized}`;
+    }
+
+    async function selectSong(song) {
+      state.selectedSong = song;
+      state.mode = "全文";
+      document.getElementById("previewTitle").textContent = `${song.id}：${song.title || song.kana || ""}`;
+
+      const filePath = resolveFilePath(song);
+      const dl = document.getElementById("downloadLink");
+      dl.href = filePath;
+      dl.download = filePath.split("/").pop();
+      dl.style.display = "inline-block";
+
+      renderList();
+
+      if (state.textCache.has(filePath)) {
+        state.rawText = state.textCache.get(filePath);
+        renderPreview();
+        return;
       }
-      return out;
+
+      document.getElementById("previewBody").textContent = "読み込み中...";
+      try {
+        const res = await fetch(filePath, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        state.textCache.set(filePath, text);
+        state.rawText = text;
+        renderPreview();
+      } catch (e) {
+        state.rawText = `テキストの読み込みに失敗しました（${filePath}: ${e.message}）`;
+        renderPreview();
+      }
+    }
+
+    function populateFilters(songs) {
+      const groups = [...new Set(songs.map(s => (s.group || "").trim()).filter(Boolean))].sort();
+      const categories = [...new Set(songs.map(s => (s.category || "").trim()).filter(Boolean))].sort();
+
+      const gSel = document.getElementById("groupFilter");
+      for (const g of groups) {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = g;
+        gSel.appendChild(opt);
+      }
+
+      const cSel = document.getElementById("categoryFilter");
+      for (const c of categories) {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        cSel.appendChild(opt);
+      }
+    }
+
+    function applyFilter() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const group = document.getElementById("groupFilter").value;
+      const category = document.getElementById("categoryFilter").value;
+
+      state.filtered = state.songs.filter(s => {
+        if (group && (s.group || "").trim() !== group) return false;
+        if (category && (s.category || "").trim() !== category) return false;
+        if (!q) return true;
+        const hay = [s.id, s.title, s.kana, s.alias, s.author, s.place, s.motif].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      document.getElementById("summaryText").textContent = `${state.filtered.length} 曲`;
+      renderList();
+    }
+
+    function renderList() {
+      const wrap = document.getElementById("listWrap");
+      if (!state.filtered.length) {
+        wrap.innerHTML = '<div class="song-item">該当する曲がありません。</div>';
+        return;
+      }
+      wrap.innerHTML = state.filtered.map(s => {
+        const selected = state.selectedSong && state.selectedSong.id === s.id ? "selected" : "";
+        const sub = [s.group, s.category, s.season].filter(Boolean).join(" / ");
+        return `
+          <div class="song-item ${selected}" data-id="${escapeHtml(s.id)}">
+            <div class="song-title">${escapeHtml(s.id)}：${escapeHtml(s.title || s.kana || "")}</div>
+            <div class="song-sub">${escapeHtml(sub)}</div>
+          </div>`;
+      }).join("");
     }
 
     async function init() {
-      const errs = [];
-      const availableFiles = [];
-
-      for (const info of MAKI_FILES) {
-        try {
-          const res = await fetch(info.file, { cache: "no-store" });
-          if (res.status === 404) continue;
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const text = await res.text();
-          state.loadedFiles.set(info.file, text);
-          state.items.push(...parseRecords(text, info));
-          availableFiles.push(info);
-        } catch (e) {
-          errs.push(`${info.file}: ${e.message}`);
-        }
+      try {
+        const res = await fetch("index.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.songs = Array.isArray(data) ? data : (data.songs || []);
+        populateFilters(state.songs);
+        applyFilter();
+      } catch (e) {
+        document.getElementById("statusErr").textContent = `index.json の読み込みに失敗しました: ${e.message}`;
+        document.getElementById("summaryText").textContent = "0 曲";
       }
-
-      state.availableFiles = availableFiles;
-      document.getElementById("statusErr").textContent = errs.length
-        ? "読み込みエラー: " + errs.join(" / ")
-        : "";
-      renderMakiList();
     }
 
-    function openModal(title, text, terms = [], mode = "全文") {
-      state.modalRawText = text || "";
-      state.modalTerms = terms;
-      state.modalMode = mode;
-      document.getElementById("modalTitle").textContent = title;
-      renderModalContent();
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-
-    function renderMakiList() {
-      document.getElementById("modeText").textContent = "表示：帖一覧";
-      document.getElementById("summaryText").textContent = `収録：${MAKI_FILES.length}帖 / ${state.items.length}件`;
-      const rows = MAKI_FILES.map((m, i) => {
-        const count = state.items.filter(x => x.no === m.no).length;
-        const fname = `${m.no}_${m.romaji}.txt`;
-        return `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${m.no}</td>
-            <td>${escapeHtml(m.kanji)}（${m.romaji}）</td>
-            <td>${count}件</td>
-            <td><button class="btn secondary" type="button" data-open-file="${m.file}" data-title="${fname}">プレビュー</button></td>
-            <td><a class="btn secondary" href="${m.file}" download="${fname}">DL</a></td>
-          </tr>`;
-      }).join("");
-      document.getElementById("tableWrap").innerHTML = `
-        <table>
-          <thead><tr><th>順</th><th>帖番</th><th>帖名</th><th>件数</th><th>全文</th><th>保存</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>`;
-    }
-
-    function runSearch() {
-      const rawQ = document.getElementById("q").value.trim();
-      const scope = document.getElementById("scope").value;
-      if (!rawQ && scope !== "waka") {
-        renderMakiList();
-        return;
-      }
-
-      const terms = rawQ ? rawQ.split(/[\s ]+/).filter(Boolean) : [];
-      const exactId = state.items.find(x => x.id.toLowerCase() === rawQ.toLowerCase());
-      if (exactId && scope === "all") {
-        openModal(`${exactId.id}｜${exactId.title}`, exactId.full, [exactId.id]);
-      }
-
-      const hits = state.items.filter(item => {
-        const target =
-          scope === "原文" ? item.genbun :
-          scope === "読み" ? item.yomi :
-          scope === "訳" ? item.yaku :
-          scope === "waka" ? (item.genbun.includes("〈♪") ? item.genbun : "") :
-          `${item.id} ${item.no} ${item.romaji} ${item.title} ${item.genbun} ${item.yomi} ${item.yaku}`;
-        if (!target) return false;
-        if (scope === "waka" && terms.length === 0) return true;
-        return terms.some(t => target.toLowerCase().includes(t.toLowerCase()));
-      });
-
-      document.getElementById("modeText").textContent = `表示：検索結果（${scope}）`;
-      document.getElementById("summaryText").textContent = `ヒット：${hits.length}件`;
-
-      const rows = hits.map((h, i) => {
-        const base = scope === "訳" ? (h.yaku || h.genbun) : h.genbun;
-        const firstTerm = terms.find(t => base.toLowerCase().includes(t.toLowerCase()));
-        const pos = firstTerm ? Math.max(0, base.toLowerCase().indexOf(firstTerm.toLowerCase()) - 25) : 0;
-        const snippet = base.slice(pos, pos + 130) + (base.length > pos + 130 ? "…" : "");
-        return `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${escapeHtml(h.id)}</td>
-            <td>${escapeHtml(h.title)}</td>
-            <td>
-              <div><strong>${escapeHtml(h.no)}_${h.romaji}.txt</strong></div>
-              <div class="snippet">${highlight(snippet, terms)}</div>
-            </td>
-            <td><button class="btn secondary" type="button" data-open-id="${escapeHtml(h.id)}">開く</button></td>
-          </tr>`;
-      }).join("");
-
-      document.getElementById("tableWrap").innerHTML = `
-        <table>
-          <thead><tr><th>順</th><th>ID</th><th>帖</th><th>抜粋（前後文脈）</th><th>詳細</th></tr></thead>
-          <tbody>${rows || '<tr><td colspan="5">該当する項目はありませんでした。</td></tr>'}</tbody>
-        </table>`;
-    }
-
-    document.getElementById("previewToolbar").addEventListener("click", e => {
-      const btn = e.target.closest("[data-mode]");
-      if (!btn) return;
-      state.modalMode = btn.dataset.mode;
-      renderModalContent();
-    });
-
-    document.getElementById("btnSearch").addEventListener("click", runSearch);
-    document.getElementById("q").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
-    document.getElementById("scope").addEventListener("change", runSearch);
+    document.getElementById("q").addEventListener("input", applyFilter);
+    document.getElementById("groupFilter").addEventListener("change", applyFilter);
+    document.getElementById("categoryFilter").addEventListener("change", applyFilter);
     document.getElementById("btnClear").addEventListener("click", () => {
       document.getElementById("q").value = "";
-      document.getElementById("scope").value = "all";
-      renderMakiList();
+      document.getElementById("groupFilter").value = "";
+      document.getElementById("categoryFilter").value = "";
+      applyFilter();
     });
-    document.getElementById("chips").addEventListener("click", e => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      document.getElementById("q").value = btn.dataset.q;
-      runSearch();
+    document.getElementById("listWrap").addEventListener("click", e => {
+      const item = e.target.closest(".song-item[data-id]");
+      if (!item) return;
+      const song = state.songs.find(s => s.id === item.dataset.id);
+      if (song) selectSong(song);
     });
-    document.getElementById("tableWrap").addEventListener("click", e => {
-      const fileBtn = e.target.closest("[data-open-file]");
-      if (fileBtn) {
-        openModal(fileBtn.dataset.title, state.loadedFiles.get(fileBtn.dataset.openFile) || "");
-        return;
-      }
-      const idBtn = e.target.closest("[data-open-id]");
-      if (idBtn) {
-        const rec = state.items.find(x => x.id === idBtn.dataset.openId);
-        if (rec) openModal(`${rec.id}｜${rec.title}`, rec.full, document.getElementById("q").value.trim().split(/[\s ]+/));
-      }
-    });
-    document.getElementById("modalClose").addEventListener("click", () => document.getElementById("modalBackdrop").classList.remove("open"));
-    document.getElementById("modalBackdrop").addEventListener("click", e => {
-      if (e.target.id === "modalBackdrop") e.currentTarget.classList.remove("open");
+    document.getElementById("previewToolbar").addEventListener("click", e => {
+      const btn = e.target.closest("[data-mode]");
+      if (!btn || !state.selectedSong) return;
+      state.mode = btn.dataset.mode;
+      renderPreview();
     });
 
     init();
